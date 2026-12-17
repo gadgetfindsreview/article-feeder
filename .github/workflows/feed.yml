@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "*/20 * * * *"
   workflow_dispatch:
+    inputs:
+      force_url:
+        description: "Post this one URL now, ignoring state"
+        required: false
 permissions:
   contents: write
 jobs:
@@ -17,6 +21,7 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHANNEL: "@plainenglishguides"
+          FORCE_URL: ${{ inputs.force_url }}
         run: python feeder.py
       - name: Save state
         run: |
