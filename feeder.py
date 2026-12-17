@@ -22,6 +22,17 @@ def parse(dt):
     return None
 
 
+CHROME = re.compile(r'^/(about|contact|privacy|privacy-policy|terms|terms-of-use|cookies?|advertise|disclaimer|sitemap|feed|rss|search|login)(/|$)', re.I)
+
+
+def is_article(u):
+    path = '/' + u.split('://', 1)[1].split('/', 1)[1] if '://' in u and '/' in u.split('://', 1)[1] else '/'
+    path = path.split('?')[0]
+    if path == '/':
+        return False
+    return not CHROME.match(path)
+
+
 def all_urls():
     found = {}
     for h in HOSTS:
@@ -64,13 +75,23 @@ def main():
     token = os.environ.get('TELEGRAM_TOKEN')
     chat = os.environ.get('CHANNEL', '@plainenglishguides')
     limit = int(os.environ.get('MAX_POSTS', '10'))
+    force = (os.environ.get('FORCE_URL') or '').strip()
+    if force:
+        if not token:
+            print('no TELEGRAM_TOKEN'); return 1
+        r = send(token, chat, f'{title_of(force) or force}\n{force}')
+        print('forced', force, r.get('ok'), r.get('description'))
+        if r.get('ok') and os.path.exists(STATE):
+            seen = set(json.load(open(STATE))); seen.add(force)
+            json.dump(sorted(seen), open(STATE, 'w'), indent=0)
+        return 0 if r.get('ok') else 1
     urls = all_urls()
     if not os.path.exists(STATE):
         json.dump(sorted(urls), open(STATE, 'w'), indent=0)
         print(f'seeded {len(urls)} urls, nothing posted')
         return 0
     seen = set(json.load(open(STATE)))
-    new = sorted(((d, u) for u, d in urls.items() if u not in seen), reverse=True)
+    new = sorted(((d, u) for u, d in urls.items() if u not in seen and is_article(u)), reverse=True)
     if os.environ.get('DRY'):
         print('new', len(new))
         for d, u in new[:10]:
