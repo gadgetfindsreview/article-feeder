@@ -22,7 +22,7 @@ def parse(dt):
     return None
 
 
-CHROME = re.compile(r'^/(about|contact|privacy|privacy-policy|terms|terms-of-use|cookies?|advertise|disclaimer|sitemap|feed|rss|search|login)(/|$)', re.I)
+CHROME = re.compile(r'^/(about|contact|privacy|privacy-policy|terms|terms-of-use|cookies?|advertise|disclaimer|sitemap|feed|rss|search|login|topic|archive|category|tag|page)(/|$)', re.I)
 
 
 def is_article(u):
