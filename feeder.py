@@ -23,7 +23,7 @@ def parse(dt):
 
 
 TOOL_HOSTS = set('age audio base64 bmi case color currency date doviz editor exif image jpg2pdf kalima kripto gold masar ocr password percent saati smallstorage tip tools units video wbcompare wordcount bookorder altin'.split())
-CHROME = re.compile(r'^/(about|contact|privacy|privacy-policy|terms|terms-of-use|cookies?|advertise|disclaimer|sitemap|feed|rss|search|login|topic|archive|category|tag|page)(/|$)', re.I)
+CHROME = re.compile(r'^/(about|contact|privacy|privacy-policy|terms|terms-of-use|cookies?|advertise|disclaimer|sitemap|feed|rss|search|login|topic|topics|archive|articles|category|tag|page)(/|$)', re.I)
 
 
 def is_article(u):
