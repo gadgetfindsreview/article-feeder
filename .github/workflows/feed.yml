@@ -9,6 +9,9 @@ on:
         required: false
 permissions:
   contents: write
+concurrency:
+  group: article-feeder
+  cancel-in-progress: false
 jobs:
   feed:
     runs-on: ubuntu-latest
