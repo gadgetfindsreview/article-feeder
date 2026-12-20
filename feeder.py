@@ -118,10 +118,17 @@ def main():
         except Exception as e:
             print('failed', u, e)
     json.dump(sorted(seen), open(STATE, 'w'), indent=0)
-    print(f'considered {len(urls)}, new {len(new)}, posted {posted}, state {len(seen)}')
-    if urls and posted == 0:
-        print('NOTHING POSTED: the sitemaps were read but produced no new article URLs, '
-              'so the article pipeline is quiet. Reporting this as a failure, not a success.')
+    quiet_file = os.environ.get('QUIET_FILE', 'quiet-runs.json')
+    try:
+        quiet = int(json.load(open(quiet_file)))
+    except Exception:
+        quiet = 0
+    quiet = 0 if posted else quiet + 1
+    json.dump(quiet, open(quiet_file, 'w'))
+    print(f'considered {len(urls)}, new {len(new)}, posted {posted}, state {len(seen)}, quiet runs {quiet}')
+    if quiet >= int(os.environ.get('QUIET_LIMIT', '6')):
+        print(f'NOTHING POSTED IN {quiet} CONSECUTIVE RUNS: the sitemaps were read but produced '
+              'no new article URLs, so the article pipeline is not producing. Reporting as a failure.')
         return 2
     return 0
 
