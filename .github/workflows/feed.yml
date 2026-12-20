@@ -24,6 +24,7 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHANNEL: "@plainenglishguides"
+          MAX_POSTS: "1"
           FORCE_URL: ${{ inputs.force_url }}
         run: python feeder.py
       - name: Save state
