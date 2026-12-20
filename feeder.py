@@ -118,7 +118,11 @@ def main():
         except Exception as e:
             print('failed', u, e)
     json.dump(sorted(seen), open(STATE, 'w'), indent=0)
-    print(f'new {len(new)}, posted {posted}, state {len(seen)}')
+    print(f'considered {len(urls)}, new {len(new)}, posted {posted}, state {len(seen)}')
+    if urls and posted == 0:
+        print('NOTHING POSTED: the sitemaps were read but produced no new article URLs, '
+              'so the article pipeline is quiet. Reporting this as a failure, not a success.')
+        return 2
     return 0
 
 
