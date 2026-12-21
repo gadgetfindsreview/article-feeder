@@ -2,7 +2,7 @@ import json, os, re, sys, time, urllib.request, urllib.parse
 from datetime import datetime, timezone
 from xml.etree import ElementTree as ET
 
-HOSTS = """age aitools androidhelp appliancerepair audio base64 bikerepair bmi bookorder caravanwater carcare carrepair case color consumerrights currency dashcam date doviz editor exif fishkeeping foodsafety gold guides homerepair homesecurity homewifi image jpg2pdf kalima kripto leisurebattery loan maintenanceschedule masar motorcycle ocr password percent potgarden saati smallstorage stainguide tip tools units usworkrights video waterquality wbcompare windowsupdate wordcount""".split()
+HOSTS = """www.gufx.xyz www.berw.xyz www.cujc.xyz www.wavm.xyz www.woqq.xyz age aitools androidhelp appliancerepair audio base64 bikerepair bmi bookorder caravanwater carcare carrepair case color consumerrights currency dashcam date doviz editor exif fishkeeping foodsafety gold guides homerepair homesecurity homewifi image jpg2pdf kalima kripto leisurebattery loan maintenanceschedule masar motorcycle ocr password percent potgarden saati smallstorage stainguide tip tools units usworkrights video waterquality wbcompare windowsupdate wordcount""".split()
 STATE = os.environ.get('STATE_FILE', 'state.json')
 UA = {'User-Agent': 'article-feeder/1.0'}
 
@@ -104,6 +104,15 @@ def main():
     if not token:
         print('no TELEGRAM_TOKEN'); return 1
     posted = 0
+    last_host = ''
+    try:
+        last_host = json.load(open(os.environ.get('LASTHOST_FILE', 'last-host.json'))).get('host', '')
+    except Exception:
+        last_host = ''
+    if new and last_host:
+        alt = [x for x in new if x[1].split('://', 1)[1].split('/')[0] != last_host]
+        if alt:
+            new = alt + [x for x in new if x not in alt]
     for d, u in new:
         if posted >= limit:
             break
@@ -111,7 +120,12 @@ def main():
         try:
             r = send(token, chat, text)
             if r.get('ok'):
-                seen.add(u); posted += 1; time.sleep(2)
+                seen.add(u); posted += 1
+                try:
+                    json.dump({'host': u.split('://', 1)[1].split('/')[0]}, open(os.environ.get('LASTHOST_FILE', 'last-host.json'), 'w'))
+                except Exception:
+                    pass
+                time.sleep(2)
                 print('posted', u)
             else:
                 print('refused', u, r.get('description'))
